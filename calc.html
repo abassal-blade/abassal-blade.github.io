@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>МК-61</title>
+<style>
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#2a2a2a;font-family:Arial,sans-serif;padding:16px}
+.calc{width:340px;background:#1c1c1c;border-radius:14px;padding:14px;box-shadow:0 0 0 2px #3d3d3d}
+.brand{color:#ddd;font-size:14px;text-align:center;letter-spacing:2px;font-weight:bold;margin-bottom:8px}
+.screen{background:#0d1a0d;border:2px solid #333;border-radius:6px;padding:6px 10px;min-height:76px;display:flex;flex-direction:column;justify-content:space-between;color:#7dff7d;font-family:"Courier New",monospace}
+.ind{display:flex;height:16px;font-size:12px;color:#7dff7d;font-family:Arial,sans-serif;font-weight:bold}
+.ind span{flex:1;text-align:center;opacity:.1;transition:opacity .15s}
+.ind span.lit{opacity:1}
+.stk{display:none;font-size:15px;line-height:19px;color:#7dff7d;font-family:"Courier New",monospace;white-space:nowrap}
+body.showstk .stk{display:block}
+.stk .r{display:flex;justify-content:space-between;gap:12px}
+.stk .r span:first-child{color:#6a9}
+.xrow{display:flex;align-items:center;gap:8px}
+.xl{font-size:16px;color:#6a9;font-family:Arial,sans-serif;font-weight:bold}
+.xrow .val{flex:1;min-width:0;text-align:right;font-size:26px;overflow:hidden;white-space:nowrap}
+body.showstk .val{font-size:34px}
+.pcl{display:flex;justify-content:space-between;font-size:11px;line-height:14px;height:14px;color:#6a9;font-family:Arial,sans-serif;white-space:nowrap;overflow:hidden}
+
+.sw{position:relative;display:flex;background:#2a2a2a;border-radius:6px;margin:10px 0 2px;height:26px;border:1px solid #444;overflow:hidden}
+.sw span{flex:1;text-align:center;line-height:24px;font-size:12px;color:#ccc;cursor:pointer;position:relative;z-index:1;user-select:none}
+.knob{position:absolute;top:0;bottom:0;left:33.33%;width:33.33%;background:#f0a030;border-radius:5px;transition:left .2s;z-index:0}
+.sw span.on{color:#111;font-weight:bold}
+
+.lab{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;font-size:10px;text-align:center;margin-top:8px;white-space:nowrap}
+.lab>div{min-height:24px;display:flex;flex-direction:column;justify-content:flex-end;line-height:11px}
+.lab span{display:block;transition:opacity .15s}
+.lab .y{color:#e8d84a;opacity:1}
+.lab .b{color:#5aa0ff;opacity:1}
+body.shift .lab .y{font-weight:bold;opacity:1}
+body.blue .lab .b{font-weight:bold;opacity:1}
+body.shift .lab .b{opacity:.1}
+body.blue .lab .y{opacity:.1}
+
+.chkrow{display:flex;justify-content:space-between;margin-top:10px}
+.chk{display:block;color:#ccc;font-size:12px;cursor:pointer;user-select:none;white-space:nowrap}
+
+.row{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+button{height:38px;border:none;border-radius:7px;font-size:15px;cursor:pointer;color:#111;font-family:Arial,sans-serif;font-weight:bold;padding:0}
+button:active{transform:translateY(1px)}
+.num{background:#e6e6e6}
+.ph{background:#4a4a4a;color:#ccc;font-size:12px}
+.F{background:#e8d84a}
+.K{background:#4a86e8;color:#fff}
+.op{background:#cfcfcf}
+.red{background:#d9342b;color:#fff}
+.on{box-shadow:0 0 0 2px #fff}
+
+.helpbtn{width:100%;margin-top:12px;height:34px;background:#3a3a3a;color:#eee;font-size:13px;box-shadow:0 0 0 1px #555}
+.hintbtn{width:100%;margin-top:6px;height:34px;background:#3a3a3a;color:#eee;font-size:13px;box-shadow:0 0 0 1px #555}
+.hintbtn.on{background:#e8d84a;color:#111}
+
+.hintbox{margin-top:8px;min-height:64px;background:#161616;color:#ddd;border-radius:8px;padding:10px 12px;font-size:13px;line-height:1.4;box-shadow:0 0 0 1px #333}
+.hintbox .idle{color:#888}
+.hc-t{font-size:16px;font-weight:bold;color:#fff;margin-bottom:6px}
+.hc-r{display:flex;gap:8px;margin:4px 0;align-items:flex-start}
+.hc-l{flex:0 0 58px;color:#888;font-size:12px;padding-top:1px}
+.hc-v{flex:1;color:#ddd}
+.hc-v b{color:#fff}
+.no{color:#777;font-style:italic}
+.hc-y{color:#e8d84a;font-weight:bold}
+.hc-b{color:#5aa0ff;font-weight:bold}
+
+.cells{margin-top:8px;background:#161616;border-radius:8px;padding:6px 8px 8px;box-shadow:0 0 0 1px #333}
+.cell{display:flex;align-items:center;gap:6px;height:26px;font-size:12px;color:#ddd}
+.cn{width:14px;color:#888;font-weight:bold}
+.cv{flex:1;min-width:0;text-align:right;font-family:"Courier New",monospace;color:#7dff7d;overflow:hidden;white-space:nowrap}
+.cb{height:24px;font-size:11px;font-weight:normal;padding:0 6px;background:#3a3a3a;color:#eee;border-radius:5px;box-shadow:0 0 0 1px #555;white-space:nowrap}
+.cclr{width:100%;height:26px;margin-top:6px;font-size:12px;font-weight:normal;background:#3a3a3a;color:#eee;box-shadow:0 0 0 1px #555}
+.help{position:fixed;inset:0;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;padding:12px;z-index:10}
+.hbox{background:#1c1c1c;border-radius:12px;width:100%;max-width:520px;max-height:100%;display:flex;flex-direction:column;box-shadow:0 0 0 2px #3d3d3d}
+.hhead{display:flex;justify-content:space-between;align-items:center;padding:10px 14px 10px 16px;border-bottom:1px solid #333;color:#fff;font-weight:bold;font-size:15px}
+.hclose{width:34px;height:34px;background:#4a4a4a;color:#eee;font-size:16px}
+.hbody{overflow:auto;padding:4px 16px 16px;color:#ddd;font-size:13px;line-height:1.45}
+.hbody h4{margin:16px 0 6px;color:#f0a030;font-size:14px}
+.hbody p{margin:6px 0}
+.hbody table{width:100%;border-collapse:collapse;font-size:12px}
+.hbody td{padding:6px 6px;border-bottom:1px solid #333;vertical-align:top}
+.hbody td:first-child{white-space:nowrap;width:1%;font-weight:bold;color:#fff;padding-right:10px}
+.hbody code{color:#7dff7d;font-family:"Courier New",monospace}
+.hbody .hc-l{flex-basis:50px}
+</style>
+</head>
+<body>
+<div class="calc">
+  <div class="brand">ОПЗ калькулятор</div>
+  <div class="screen">
+    <div class="ind">
+      <span id="i-f">Ф</span><span id="i-k">К</span><span id="i-st">Х→П</span><span id="i-rc">П→Х</span>
+    </div>
+    <div class="stk" id="stk"></div>
+    <div class="xrow"><span class="xl">X</span><div class="val" id="val">0</div></div>
+    <div class="pcl" id="pcl"></div>
+  </div>
+  <div class="sw" id="sw">
+    <div class="knob" id="knob"></div>
+    <span data-a="1">Р</span><span data-a="0">ГРД</span><span data-a="2">Г</span>
+  </div>
+  <div class="chkrow">
+    <label class="chk"><input type="checkbox" id="stkchk"> показать стек</label>
+    <label class="chk"><input type="checkbox" id="unlimchk"> больше разрядов</label>
+  </div>
+  <div class="chkrow">
+    <label class="chk"><input type="checkbox" id="cellchk"> показать ячейки памяти</label>
+  </div>
+  <div class="cells" id="cells" hidden>
+    <button class="cclr" id="cclr">очистить все ячейки (всё станет 0)</button>
+  </div>
+  <div id="board"></div>
+  <button class="hintbtn" id="hintbtn">Подсказки по нажатию: выкл</button>
+  <div class="hintbox" id="hintbox"><span class="idle">Включите подсказки и нажимайте кнопки: здесь появится описание клавиши. В этом режиме сама клавиша не срабатывает.</span></div>
+  <button class="helpbtn" id="helpbtn">Справка</button>
+</div>
+
+<div class="help" id="help" hidden>
+  <div class="hbox">
+    <div class="hhead">
+      <span>Справка по МК-61</span>
+      <button class="hclose" id="hclose" title="Закрыть">✕</button>
+    </div>
+    <div class="hbody">
+      <h4>Экран</h4>
+      <p><b>X</b> — число, с которым идёт работа. Если включён «показать стек», над ним видны Y, Z и T.</p>
+      <p><b>Ошибка</b> — операция невозможна (например, деление на ноль). Сбросить: кнопка СХ.</p>
+      <p><b>Р / ГРД / Г</b> — единицы углов: радианы, градусы, грады.</p>
+      <p>Строка под X показывает номер текущего шага программы и режим: ПРГ (запись) или ПУСК (работа).</p>
+
+      <h4>Как считать</h4>
+      <p>Введите первое число, нажмите В↑, введите второе число и операцию.</p>
+      <p>Пример: <code>2 В↑ 3 +</code> даёт <code>5</code>. С одним числом: <code>9 √</code> даёт <code>3</code>.</p>
+
+      <h4>Жёлтые и синие функции</h4>
+      <p>Нажмите <b>Ф</b>, затем клавишу — сработает жёлтая надпись над ней.</p>
+      <p>Нажмите <b>К</b>, затем клавишу — сработает синяя надпись под ней.</p>
+      <p>Пример: <code>16 Ф −</code> даёт <code>4</code>.</p>
+
+      <h4>Память</h4>
+      <p>В калькуляторе есть 10 ячеек памяти с номерами 0–9. Число, положенное в ячейку, остаётся там, пока его не заменят или не очистят.</p>
+      <p><b>Х→П</b>, затем цифра — положить число из X в ячейку.</p>
+      <p><b>П→Х</b>, затем цифра — взять число из ячейки и положить в X. Пока ждёте цифру, горит индикатор П→Х.</p>
+      <p>Галочка «показать ячейки памяти» открывает список всех ячеек: значение видно сразу. Кнопка П→Х копирует значение ячейки в X, Х→П записывает X в ячейку. Кнопки те же, что на клавиатуре, но не нужно вводить цифру. Кнопка внизу списка обнуляет все ячейки.</p>
+
+      <h4>Программа</h4>
+      <p><b>ПРГ</b> — это Ф + ВП. Включает и выключает запись. Пока запись включена, клавиши не выполняются, а запоминаются как шаги.</p>
+      <p><b>ШГ</b> — перейти на следующий шаг (вторая ШГ — на предыдущий).</p>
+      <p><b>С/П</b> — запустить программу. Если стоит на паузе, продолжает. Остановка в самой программе — это пауза: нажмите С/П ещё раз.</p>
+      <p><b>В/О</b> — конец программы или возврат из подпрограммы.</p>
+      <p><b>БП</b> и <b>ПП</b> — после них две цифры адреса. Например, <code>БП 0 5</code> переводит на шаг 05.</p>
+      <p><b>Условия</b> (Ф + ШГ, Ф + ШГ, Ф + В/О, Ф + С/П): x&lt;0, x=0, x≥0, x≠0. Если условие не выполнено, следующий шаг пропускается.</p>
+      <p><b>СF</b> (Ф + СХ) — стереть всю программу.</p>
+
+      <h4>Клавиатура</h4>
+      <p>Цифры, точка и <code>+ − * /</code> работают как кнопки. <code>Enter</code> — В↑, <code>Backspace</code> — стереть цифру, <code>Esc</code> — очистить стек, <code>e</code> — ВП, <code>n</code> — смена знака, <code>f</code> — Ф, <code>k</code> — К.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+const PMAX=105;
+const st={s:[0,0,0,0],typing:false,mant:'',ex:null,exNeg:false,neg:false,pend:null,angle:0,mem:Array(10).fill(0),err:false,shift:false,blue:false,unlim:false,prg:false,run:false,pc:0,calls:[]};
+const prog=Array(PMAX).fill(-1);   // индексы клавиш из ALL, -1 = шаг пуст
+let hintMode=false;
+
+/* ---------- числовой ввод и стек ---------- */
+function entryVal(){
+  const m=st.mant===''?'0':st.mant;
+  const e=st.ex===null?'':'e'+(st.exNeg?'-':'')+(st.ex===''?'0':st.ex);
+  const v=Number(m+e);
+  return st.neg?-v:v;
+}
+function commit(){
+  if(st.typing){
+    st.s[0]=entryVal();
+    st.typing=false;st.mant='';st.ex=null;st.exNeg=false;st.neg=false;
+  }
+}
+function startEntry(){
+  if(!st.typing){st.typing=true;st.mant='';st.ex=null;st.exNeg=false;st.neg=false;}
+}
+function lift(v){st.s=[v,st.s[0],st.s[1],st.s[2]];}
+function chk(v){if(typeof v!=='number'||!Number.isFinite(v))throw new Error('err');}
+function un(f){commit();const r=f(st.s[0]);chk(r);st.s[0]=r;}
+function bin(f){commit();const r=f(st.s[1],st.s[0]);chk(r);st.s=[r,st.s[2],st.s[3],st.s[3]];}
+
+/* ---------- углы ---------- */
+const toR=x=>st.angle===1?x:st.angle===0?x*Math.PI/180:x*Math.PI/200;
+const fromR=r=>st.angle===1?r:st.angle===0?r*180/Math.PI:r*200/Math.PI;
+
+/* ---------- функции ---------- */
+const SIN=()=>un(x=>Math.sin(toR(x)));
+const COS=()=>un(x=>Math.cos(toR(x)));
+const TG=()=>un(x=>{if(Math.abs(Math.cos(toR(x)))<1e-15)throw new Error('err');return Math.tan(toR(x));});
+const ASIN=()=>un(x=>{if(Math.abs(x)>1)throw new Error('err');return fromR(Math.asin(x));});
+const ACOS=()=>un(x=>{if(Math.abs(x)>1)throw new Error('err');return fromR(Math.acos(x));});
+const ATG=()=>un(x=>fromR(Math.atan(x)));
+const EXP=()=>un(x=>Math.exp(x));
+const LG=()=>un(x=>{if(x<=0)throw new Error('err');return Math.log10(x);});
+const LN=()=>un(x=>{if(x<=0)throw new Error('err');return Math.log(x);});
+const TEN=()=>un(x=>Math.pow(10,x));
+const SQRT=()=>un(x=>{if(x<0)throw new Error('err');return Math.sqrt(x);});
+const INV=()=>un(x=>{if(x===0)throw new Error('err');return 1/x;});
+const SQ=()=>un(x=>x*x);
+const PI=()=>{commit();lift(Math.PI);};
+const POW=()=>bin((y,x)=>Math.pow(y,x));
+const ADD=()=>bin((y,x)=>y+x);
+const SUB=()=>bin((y,x)=>y-x);
+const MUL=()=>bin((y,x)=>y*x);
+const DIV=()=>bin((y,x)=>y/x);
+const AND=()=>bin((y,x)=>Math.trunc(y)&Math.trunc(x));
+const OR =()=>bin((y,x)=>Math.trunc(y)|Math.trunc(x));
+const XOR=()=>bin((y,x)=>Math.trunc(y)^Math.trunc(x));
+const NOT=()=>un(x=>~Math.trunc(x));
+const SWAP=()=>{commit();const t=st.s[0];st.s[0]=st.s[1];st.s[1]=t;};
+const ENTER=()=>{commit();st.s=[st.s[0],st.s[0],st.s[1],st.s[2]];};
+const CLX=()=>{st.s[0]=0;st.typing=false;st.mant='';st.ex=null;st.neg=false;st.pend=null;st.err=false;};
+const CLRSTACK=()=>{st.s=[0,0,0,0];st.typing=false;st.mant='';st.ex=null;st.neg=false;};
+const CLRMEM=()=>{st.mem.fill(0);};
+const INDIRECT=()=>{commit();const i=Math.trunc(st.s[0]);if(i<0||i>9)throw new Error('err');st.s[0]=st.mem[i];};
+const NOP=()=>{};
+const POINT=()=>{startEntry();if(st.ex!==null)return;if(st.mant==='')st.mant='0';if(!st.mant.includes('.'))st.mant+='.';};
+const SIGN=()=>{
+  if(st.typing){if(st.ex!==null)st.exNeg=!st.exNeg;else st.neg=!st.neg;}
+  else st.s[0]=-st.s[0];
+};
+const EP=()=>{
+  if(!st.typing){st.typing=true;st.mant='1';st.ex='';st.exNeg=false;st.neg=false;return;}
+  if(st.ex===null){if(st.mant==='')st.mant='1';st.ex='';}
+};
+const BACK=()=>{
+  if(!st.typing)return;
+  if(st.ex!==null){if(st.ex.length)st.ex=st.ex.slice(0,-1);else st.ex=null;}
+  else st.mant=st.mant.slice(0,-1);
+};
+function digit(d){
+  if(st.pend){
+    const p=st.pend;st.pend=null;
+    commit();
+    if(p==='store')st.mem[d]=st.s[0];
+    else lift(st.mem[d]);
+    return;
+  }
+  startEntry();
+  if(st.ex!==null){if(st.ex.length<2)st.ex+=d;return;}
+  const max=st.unlim?16:8;
+  if(st.mant.replace('.','').length>=max)return;
+  if(st.mant==='0')st.mant=d;else st.mant+=d;
+}
+
+/* ---------- программа: управление ---------- */
+const PRGTOG=()=>{if(!st.run)st.prg=!st.prg;};
+const CLRPROG=()=>{prog.fill(-1);st.pc=0;st.calls=[];st.run=false;};
+const STEPF=()=>{if(!st.run)st.pc=(st.pc+1)%PMAX;};
+const STEPB=()=>{if(!st.run)st.pc=(st.pc+PMAX-1)%PMAX;};
+const BO=()=>{
+  if(!st.run)return;
+  if(st.calls.length)st.pc=st.calls.pop();
+  else st.run=false;
+};
+const SP=()=>{
+  if(st.run){st.run=false;return;}   // остановка внутри программы
+  runProg();
+};
+function addrHere(){
+  // два следующих шага программы — цифры адреса
+  const a=ALL[prog[st.pc]], b=ALL[prog[st.pc+1]];
+  if(!a||!b||a.dv===undefined||b.dv===undefined)return -1;
+  return a.dv*10+b.dv;
+}
+const GOTO=()=>{
+  if(!st.run)return;
+  const a=addrHere();
+  if(a<0){st.run=false;return;}
+  st.pc=a;
+};
+const CALL=()=>{
+  if(!st.run)return;
+  const a=addrHere();
+  if(a<0||st.calls.length>=8){st.run=false;return;}
+  st.calls.push(st.pc+2);
+  st.pc=a;
+};
+const COND=t=>()=>{
+  commit();
+  if(!st.run)return;
+  if(!t(st.s[0])){
+    const sk=st.pc<PMAX?ALL[prog[st.pc]]:undefined;
+    st.pc++;
+    if(sk&&(sk.f===GOTO||sk.f===CALL))st.pc+=2;
+  }
+};
+const COND_LT=COND(x=>x<0);
+const COND_EQ=COND(x=>x===0);
+const COND_GE=COND(x=>x>=0);
+const COND_NE=COND(x=>x!==0);
+
+/* ---------- клавиши ---------- */
+const dig=d=>({l:d,c:'num',f:()=>digit(d),d:'Цифра '+d+'.',p:1,dv:+d});
+const ROWS=[
+  {y:['','x<0','x=0','x≥0','x≠0'],keys:[
+    {l:'Ф',c:'F',m:'F',d:'Жёлтый модификатор. Следующая клавиша выполнит функцию над ней. Повторное Ф отменяет.'},
+    {l:'ШГ',c:'ph',f:STEPF,d:'Шаг вперёд: двигает указатель шага программы.',yf:COND_LT,yd:'условие x < 0. Если оно выполнено, следующий шаг выполняется, иначе пропускается.'},
+    {l:'ШГ',c:'ph',f:STEPB,d:'Шаг назад: двигает указатель шага программы на один назад.',yf:COND_EQ,yd:'условие x = 0. Если оно выполнено, следующий шаг выполняется, иначе пропускается.'},
+    {l:'В/О',c:'ph',f:BO,d:'Возврат из подпрограммы. Без подпрограммы — конец программы.',yf:COND_GE,yd:'условие x ≥ 0. Если оно выполнено, следующий шаг выполняется, иначе пропускается.'},
+    {l:'С/П',c:'ph',f:SP,d:'Пуск программы с текущего шага. Внутри программы — остановка; повторное нажатие продолжает.',yf:COND_NE,yd:'условие x ≠ 0. Если оно выполнено, следующий шаг выполняется, иначе пропускается.'}]},
+  {keys:[
+    {l:'К',c:'K',m:'K',d:'Синий модификатор. Следующая клавиша выполнит функцию под ней. Повторное К отменяет.'},
+    {l:'П→Х',c:'ph',p:1,f:()=>{st.pend='recall';},d:'Затем цифра 0–9: значение ячейки копируется в X.'},
+    {l:'Х→П',c:'ph',p:1,f:()=>{st.pend='store';},d:'Затем цифра 0–9: X записывается в ячейку с этим номером.'},
+    {l:'БП',c:'ph',f:GOTO,d:'Переход в программе. Следующие две записанные цифры — адрес шага (например, БП 0 5 — шаг 05).'},
+    {l:'ПП',c:'ph',f:CALL,d:'Вызов подпрограммы. Адрес — две следующие цифры. В/О возвращает управление (до 8 вложений).'}]},
+  {y:['sin','cos','tg','√','1/x'],keys:[
+    {...dig('7'),yf:SIN,yd:'синус X (единицы углов — переключатель Р / ГРД / Г)'},
+    {...dig('8'),yf:COS,yd:'косинус X'},
+    {...dig('9'),yf:TG,yd:'тангенс X'},
+    {l:'−',c:'op',f:SUB,d:'Вычитание: Y − X. Результат в X, стек опускается.',yf:SQRT,yd:'квадратный корень из X'},
+    {l:'÷',c:'op',f:DIV,d:'Деление: Y ÷ X. Результат в X, стек опускается.',yf:INV,yd:'1/X, обратное число'}]},
+  {y:['sin⁻¹','cos⁻¹','tg⁻¹','π','x²'],keys:[
+    {...dig('4'),yf:ASIN,yd:'арксинус X'},
+    {...dig('5'),yf:ACOS,yd:'арккосинус X'},
+    {...dig('6'),yf:ATG,yd:'арктангенс X'},
+    {l:'+',c:'op',f:ADD,d:'Сложение: Y + X. Результат в X, стек опускается.',yf:PI,yd:'записывает число π в X'},
+    {l:'×',c:'op',f:MUL,d:'Умножение: Y × X. Результат в X, стек опускается.',yf:SQ,yd:'квадрат X'}]},
+  {y:['eˣ','lg','ln','xʸ','Вх'],b:['','','','','СЧ'],keys:[
+    {...dig('1'),yf:EXP,yd:'e в степени X'},
+    {...dig('2'),yf:LG,yd:'десятичный логарифм X'},
+    {...dig('3'),yf:LN,yd:'натуральный логарифм X'},
+    {l:'↔',c:'ph',f:SWAP,d:'Меняет местами X и Y.',yf:POW,yd:'Y в степени X'},
+    {l:'В↑',c:'ph',f:ENTER,d:'Ввод: дублирует X и поднимает стек, чтобы ввести следующее число.',yf:INDIRECT,yd:'X заменяется значением ячейки, номер которой указан в X',bf:CLRSTACK,bd:'очищает стек: X, Y, Z и T становятся нулями'}]},
+  {y:['10ˣ','','','ПРГ','СF'],b:['НОП','∧','∨','⊕','ИНВ'],keys:[
+    {...dig('0'),yf:TEN,yd:'10 в степени X',bf:NOP,bd:'пустая операция, ничего не делает'},
+    {l:'.',c:'num',f:POINT,d:'Десятичная точка.',bf:AND,bd:'логическое И целых частей X и Y (побитово)'},
+    {l:'/−/',c:'ph',f:SIGN,d:'Меняет знак X. Во время ввода степени меняет знак степени.',bf:OR,bd:'логическое ИЛИ целых частей X и Y (побитово)'},
+    {l:'ВП',c:'ph',f:EP,d:'Ввод степени десяти: 1 ВП 6 даёт 1000000.',yf:PRGTOG,yd:'включает и выключает режим записи программы (ПРГ)',bf:XOR,bd:'исключающее ИЛИ целых частей X и Y (побитово)'},
+    {l:'СХ',c:'red',f:CLX,d:'Сбрасывает X в 0 и снимает ошибку.',yf:CLRPROG,yd:'очищает всю программу, указатель ставится на шаг 00',bf:NOT,bd:'побитовая инверсия X'}]}
+];
+const ALL=[];
+ROWS.forEach(r=>r.keys.forEach((k,i)=>{
+  k.yl=(r.y&&r.y[i])||'';
+  k.bl=(r.b&&r.b[i])||'';
+  k.id=ALL.length;
+  ALL.push(k);
+}));
+
+/* ---------- сборка панели ---------- */
+const board=document.getElementById('board');
+ROWS.forEach(r=>{
+  const lab=document.createElement('div');lab.className='lab';
+  r.keys.forEach(k=>{
+    const d=document.createElement('div');
+    d.innerHTML=(k.yl?`<span class="y">${k.yl}</span>`:'')+(k.bl?`<span class="b">${k.bl}</span>`:'');
+    lab.appendChild(d);
+  });
+  board.appendChild(lab);
+  const row=document.createElement('div');row.className='row';
+  r.keys.forEach(k=>{
+    const btn=document.createElement('button');
+    btn.className=k.c||'num';
+    btn.textContent=k.l;
+    btn.onclick=()=>press(k);
+    row.appendChild(btn);k.el=btn;
+  });
+  board.appendChild(row);
+});
+
+/* ---------- выполнение ---------- */
+function exec(fn){
+  try{fn();}
+  catch(e){st.err=true;st.s[0]=0;st.typing=false;st.mant='';st.ex=null;st.neg=false;st.run=false;}
+}
+
+function dispatch(k){
+  if(k.m==='F'){st.shift=!st.shift;st.blue=false;return;}
+  if(k.m==='K'){st.blue=!st.blue;st.shift=false;return;}
+  const fn=st.shift?(k.yf||NOP):st.blue?(k.bf||NOP):(k.f||NOP);
+  if(!k.p)st.pend=null;
+  st.shift=false;st.blue=false;
+  if(st.err&&k.l!=='СХ')st.err=false;
+  exec(fn);
+}
+
+function runProg(){
+  st.run=true;
+  for(let n=0;st.run&&n<100000;n++){
+    if(st.pc>=PMAX||prog[st.pc]<0){st.run=false;break;}
+    const k=ALL[prog[st.pc]];
+    st.pc++;
+    dispatch(k);
+    if(st.err)st.run=false;
+  }
+  st.run=false;
+}
+
+function record(k){
+  if(st.pc<PMAX){prog[st.pc]=k.id;st.pc++;}
+  else st.err=true;
+}
+
+function press(k){
+  if(hintMode){showHint(k);return;}
+  if(st.prg){
+    if(!k.m&&st.shift&&k.yf===PRGTOG){
+      // Ф, нажатая перед выходом из записи, уже попала в программу: убираем её
+      if(st.pc>0){st.pc--;prog[st.pc]=-1;}
+      st.shift=false;st.blue=false;st.prg=false;
+    }
+    else if(!k.m&&!st.shift&&!st.blue&&k.f===STEPF){st.pc=(st.pc+1)%PMAX;}
+    else if(!k.m&&!st.shift&&!st.blue&&k.f===STEPB){st.pc=(st.pc+PMAX-1)%PMAX;}
+    else if(k.m){record(k);dispatch(k);}
+    else{record(k);st.shift=false;st.blue=false;if(st.err&&k.l!=='СХ')st.err=false;}
+  }else{
+    dispatch(k);
+  }
+  render();
+}
+
+/* ---------- подсказки ---------- */
+function rowHTML(label,text){
+  return '<div class="hc-r"><span class="hc-l">'+label+'</span><span class="hc-v">'+text+'</span></div>';
+}
+function hintBody(k){
+  const NI='<span class="no">не реализовано</span>';
+  let h=rowHTML('Обычно',k.d);
+  if(k.yl)h+=rowHTML('<span class="hc-y">С Ф</span>','<b>'+k.yl+'</b> — '+(k.yf?k.yd:NI));
+  if(k.bl)h+=rowHTML('<span class="hc-b">С К</span>','<b>'+k.bl+'</b> — '+(k.bf?k.bd:NI));
+  return h;
+}
+function hintHTML(k){
+  return '<div class="hc-t">'+k.l+'</div>'+hintBody(k);
+}
+function showHint(k){
+  document.getElementById('hintbox').innerHTML=hintHTML(k);
+}
+const IDLE='<span class="idle">Включите подсказки и нажимайте кнопки: здесь появится описание клавиши. В этом режиме сама клавиша не срабатывает.</span>';
+document.getElementById('hintbox').innerHTML=IDLE;
+document.getElementById('hintbtn').onclick=()=>{
+  hintMode=!hintMode;
+  const b=document.getElementById('hintbtn');
+  b.textContent='Подсказки по нажатию: '+(hintMode?'вкл':'выкл');
+  b.classList.toggle('on',hintMode);
+  if(!hintMode)document.getElementById('hintbox').innerHTML=IDLE;
+};
+
+/* ---------- справка ---------- */
+const openHelp=()=>{document.getElementById('help').hidden=false;};
+const closeHelp=()=>{document.getElementById('help').hidden=true;};
+document.getElementById('helpbtn').onclick=openHelp;
+document.getElementById('hclose').onclick=closeHelp;
+document.getElementById('help').addEventListener('click',e=>{if(e.target.id==='help')closeHelp();});
+
+/* ---------- переключатели ---------- */
+document.getElementById('sw').addEventListener('click',e=>{
+  const a=e.target.dataset.a;
+  if(a!==undefined){st.angle=+a;render();}
+});
+document.getElementById('stkchk').addEventListener('change',e=>{document.body.classList.toggle('showstk',e.target.checked);});
+document.getElementById('unlimchk').addEventListener('change',e=>{st.unlim=e.target.checked;render();});
+
+/* ---------- ячейки памяти ---------- */
+const cellsBox=document.getElementById('cells');
+for(let i=0;i<10;i++){
+  const r=document.createElement('div');r.className='cell';
+  r.innerHTML='<span class="cn">'+i+'</span><span class="cv" id="cv'+i+'">0</span>'+
+    '<button class="cb" data-i="'+i+'" data-op="in" title="Скопировать из ячейки в X">П→Х</button>'+
+    '<button class="cb" data-i="'+i+'" data-op="out" title="Записать X в ячейку">Х→П</button>';
+  cellsBox.insertBefore(r,document.getElementById('cclr'));
+}
+function cellOp(i,op){
+  if(st.prg||st.run)return;
+  commit();
+  if(op==='in'){lift(st.mem[i]);}
+  else{st.mem[i]=st.s[0];}
+  st.pend=null;st.err=false;
+  render();
+}
+cellsBox.addEventListener('click',e=>{
+  const b=e.target.closest('button');
+  if(!b)return;
+  if(b.id==='cclr'){st.mem.fill(0);render();return;}
+  cellOp(+b.dataset.i,b.dataset.op);
+});
+document.getElementById('cellchk').addEventListener('change',e=>{cellsBox.hidden=!e.target.checked;});
+
+/* ---------- вывод ---------- */
+function render(){
+  const lit=(id,on)=>document.getElementById(id).classList.toggle('lit',on);
+  lit('i-f',st.shift);
+  lit('i-k',st.blue);
+  lit('i-st',st.pend==='store');
+  lit('i-rc',st.pend==='recall');
+  let t;
+  if(st.err)t='Ошибка';
+  else if(st.typing)t=(st.neg?'-':'')+(st.mant||'0')+(st.ex!==null?'  E'+(st.exNeg?'-':'')+st.ex:'');
+  else t=fmt(st.s[0]);
+  document.getElementById('val').textContent=t;
+  document.getElementById('stk').innerHTML=[3,2,1].map(i=>'<div class="r"><span>'+'TZY'[2-(i-1)]+'</span><span>'+fmt(st.s[i])+'</span></div>').join('');
+  document.querySelectorAll('#sw span').forEach(s=>s.classList.toggle('on',+s.dataset.a===st.angle));
+  const pos={1:0,0:1,2:2}[st.angle];
+  document.getElementById('knob').style.left=(pos*33.33)+'%';
+  for(let i=0;i<10;i++)document.getElementById('cv'+i).textContent=fmt(st.mem[i]);
+  const cur=prog[st.pc]>=0?ALL[prog[st.pc]].l:'—';
+  document.getElementById('pcl').innerHTML='<span>шаг '+String(st.pc).padStart(2,'0')+': '+cur+'</span><span>'+(st.run?'ПУСК':st.prg?'ПРГ':'')+'</span>';
+  document.body.classList.toggle('shift',st.shift);
+  document.body.classList.toggle('blue',st.blue);
+  ROWS[0].keys[0].el.classList.toggle('on',st.shift);
+  ROWS[1].keys[0].el.classList.toggle('on',st.blue);
+}
+function fmt(v){
+  if(v===0)return '0';
+  const a=Math.abs(v);
+  if(st.unlim){
+    if(a>=1e-6&&a<1e15)return String(v);
+    return v.toExponential().replace('e+','E').replace('e','E');
+  }
+  if(a>=1e-3&&a<1e8)return String(parseFloat(v.toPrecision(8)));
+  return v.toExponential(7).replace('e+','E').replace('e','E');
+}
+
+/* ---------- клавиатура ---------- */
+const KEYLBL={'0':'0','1':'1','2':'2','3':'3','4':'4','5':'5','6':'6','7':'7','8':'8','9':'9',
+  '.':'.',',':'.','+':'+','-':'−','*':'×','/':'÷','Enter':'В↑','e':'ВП','E':'ВП','n':'/−/','f':'Ф','k':'К'};
+window.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT')return;
+  if(e.key==='Backspace'){if(!st.prg)exec(BACK);render();e.preventDefault();return;}
+  if(e.key==='Escape'){if(!st.prg)dispatch({l:'СХ',f:CLRSTACK});render();e.preventDefault();return;}
+  const lbl=KEYLBL[e.key];
+  if(!lbl)return;
+  const k=ALL.find(x=>x.l===lbl);
+  if(k){press(k);e.preventDefault();}
+});
+
+render();
+</script>
+</body>
+</html>

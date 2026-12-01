@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Решалка по физике 7-9 класс</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--tx:#1b1e28;--mu:#6b7080;--ac:#3b6cf6;--bd:#d9dce6;--ok:#e8f5ec;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14161d;--card:#1e212b;--tx:#e8eaf2;--mu:#9aa0b4;--ac:#6f93ff;--bd:#323646;--ok:#1d3326}}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,Segoe UI,Arial,sans-serif;padding:12px}
+main{max-width:720px;margin:auto}h1{font-size:22px;margin:8px 0 12px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:12px}
+label{font-size:13px;color:var(--mu);display:block;margin-bottom:4px}
+select,input,button{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:8px;max-width:100%}
+.row{display:flex;gap:6px;margin-bottom:6px;flex-wrap:wrap}.row select:first-child{flex:2 1 150px}.row input{flex:1 1 80px;min-width:70px}.row select:nth-child(3){flex:1 1 90px}
+button{cursor:pointer}.pri{background:var(--ac);color:#fff;border:0;font-weight:600;padding:10px 18px}
+.x{padding:8px 11px}pre{white-space:pre-wrap;margin:0;font:inherit}
+.ans{background:var(--ok);border-radius:8px;padding:10px;font-weight:600;margin-top:8px}.err{color:#d33}
+h3{margin:12px 0 4px;font-size:15px}.f{font-size:14px;color:var(--mu)}details li{margin:2px 0}
+</style></head><body><main>
+<h1>Решалка по физике 7-9 класс</h1>
+<div class="card">
+<div class="row"><div style="flex:2 1 180px"><label>Найти</label><select id="tgt" style="width:100%"></select></div>
+<div style="flex:1 1 100px"><label>Ответ в</label><select id="ou" style="width:100%"></select></div>
+<div style="flex:1 1 80px"><label>g, м/с²</label><select id="gg" style="width:100%"><option>9,8</option><option>10</option></select></div></div>
+<label style="margin-top:10px">Дано (единицы переводятся в СИ сами)</label>
+<div id="rows"></div>
+<div class="row"><button id="add">+ добавить</button><button class="pri" id="go">Решить</button></div>
+</div>
+<div class="card" id="out" style="display:none"></div>
+<div class="card"><details><summary>Все формулы в базе</summary><ol id="fl" class="f"></ol></details></div>
+</main>
+<script>
+const U={len:{'м':1,'см':.01,'мм':.001,'км':1e3},tim:{'с':1,'мин':60,'ч':3600},vel:{'м/с':1,'км/ч':1/3.6},acc:{'м/с²':1},mas:{'кг':1,'г':.001,'т':1e3,'мг':1e-6},vol:{'м³':1,'л':.001,'см³':1e-6,'мл':1e-6},are:{'м²':1,'см²':1e-4,'мм²':1e-6},den:{'кг/м³':1,'г/см³':1e3},frc:{'Н':1,'кН':1e3,'мН':.001},prs:{'Па':1,'гПа':100,'кПа':1e3,'МПа':1e6},eng:{'Дж':1,'кДж':1e3,'МДж':1e6},pow:{'Вт':1,'кВт':1e3,'МВт':1e6},tmp:{'°C':1},spc:{'Дж/(кг·°C)':1,'кДж/(кг·°C)':1e3},qsp:{'Дж/кг':1,'кДж/кг':1e3,'МДж/кг':1e6},cur:{'А':1,'мА':.001},vlt:{'В':1,'кВ':1e3,'мВ':.001},res:{'Ом':1,'кОм':1e3,'МОм':1e6},chg:{'Кл':1,'мКл':.001},rsv:{'Ом·м':1,'Ом·мм²/м':1e-6},frq:{'Гц':1,'кГц':1e3,'МГц':1e6},stf:{'Н/м':1,'Н/см':100},eff:{'доли':1,'%':.01},non:{'-':1},imp:{'кг·м/с':1},mom:{'Н·м':1},opt:{'дптр':1}};
+const V={s:['s','путь','len'],l:['l','длина, плечо, проводник','len'],h:['h','высота, глубина','len'],x:['Δx','удлинение пружины','len'],w:['λ','длина волны','len'],d:['d','расстояние до предмета','len'],f:['f','расстояние до изображения','len'],Fl:['F','фокусное расстояние','len'],l1:['l₁','плечо 1','len'],l2:['l₂','плечо 2','len'],t:['t','время','tim'],T:['T','период','tim'],v:['v','скорость','vel'],v0:['v₀','начальная скорость','vel'],a:['a','ускорение','acc'],g:['g','ускорение свободного падения','acc'],m:['m','масса','mas'],r:['ρ','плотность','den'],V:['V','объём','vol'],S:['S','площадь (сечение)','are'],F:['F','сила','frc'],F1:['F₁','сила 1','frc'],F2:['F₂','сила 2','frc'],p:['p','давление','prs'],A:['A','работа','eng'],Ap:['Aп','полезная работа','eng'],Az:['Aз','затраченная работа','eng'],Ek:['Eк','кинетическая энергия','eng'],Ep:['Eп','потенциальная энергия','eng'],Q:['Q','количество теплоты','eng'],N:['N','мощность','pow'],dt:['Δt','изменение температуры','tmp'],c:['c','удельная теплоёмкость','spc'],q:['q','удельная теплота сгорания','qsp'],lam:['λпл','удельная теплота плавления','qsp'],L:['L','удельная теплота парообразования','qsp'],I:['I','сила тока','cur'],U:['U','напряжение','vlt'],R:['R','сопротивление','res'],R1:['R₁','сопротивление 1','res'],R2:['R₂','сопротивление 2','res'],re:['ρэл','удельное сопротивление','rsv'],ch:['q','заряд','chg'],nu:['ν','частота','frq'],k:['k','жёсткость','stf'],n:['η','КПД','eff'],mu:['μ','коэффициент (безразмерный)','non'],im:['p','импульс','imp'],M:['M','момент силы','mom'],D:['D','оптическая сила','opt']};
+const FD=[['Скорость','v=s/t'],['Плотность','r=m/V'],['2 закон Ньютона','F=m*a'],['Сила тяжести','F=m*g'],['Давление твёрдого тела','p=F/S'],['Давление жидкости','p=r*g*h'],['Сила Архимеда','F=r*g*V'],['Работа','A=F*s'],['Мощность','N=A/t'],['Мощность через скорость','N=F*v'],['Кинетическая энергия','Ek=0.5*m*v^2'],['Потенциальная энергия','Ep=m*g*h'],['Закон Гука','F=k*x'],['КПД','n=Ap/Az'],['Момент силы','M=F*l'],['Правило рычага','F1=F2*l2/l1'],['Импульс','im=m*v'],['Длина волны','v=w*nu'],['Частота и период','nu=1/T'],['Период маятника','T=6.28319*l^0.5*g^-0.5'],['Нагрев/охлаждение','Q=c*m*dt'],['Сгорание топлива','Q=q*m'],['Плавление','Q=lam*m'],['Парообразование','Q=L*m'],['Сила тока','I=ch/t'],['Закон Ома','I=U/R'],['Мощность тока','N=U*I'],['Мощность через I и R','N=I^2*R'],['Мощность через U и R','N=U^2/R'],['Закон Джоуля-Ленца','Q=I^2*R*t'],['Работа тока','A=U*I*t'],['Сопротивление проводника','R=re*l/S'],['Оптическая сила','D=1/Fl'],
+['Последовательное соединение','R=R1+R2','R1:R-R2;R2:R-R1'],['Параллельное соединение','R=R1*R2/(R1+R2)','R1:R*R2/(R2-R);R2:R*R1/(R1-R)'],['Скорость (равноускоренное)','v=v0+a*t','v0:v-a*t;a:(v-v0)/t;t:(v-v0)/a'],['Путь (равноускоренное)','s=v0*t+a*t^2/2','v0:(s-a*t^2/2)/t;a:2*(s-v0*t)/t^2'],['Путь без времени','s=(v^2-v0^2)/(2*a)','s:(v^2-v0^2)/(2*a);v:Math.sqrt(v0^2+2*a*s);v0:Math.sqrt(v^2-2*a*s);a:(v^2-v0^2)/(2*s)'],['Формула линзы','1/d+1/f=1/Fl','Fl:1/(1/d+1/f);d:1/(1/Fl-1/f);f:1/(1/Fl-1/d)']];
+const SUP={'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻'};
+const fmt=x=>{if(x===0)return'0';const a=Math.abs(x);if(a>=1e6||a<1e-3){let[m,e]=x.toExponential(3).split('e');m=parseFloat(m).toString().replace('.',',');return m+'·10'+String(+e).split('').map(c=>SUP[c]).join('')}return parseFloat(x.toPrecision(5)).toString().replace('.',',')};
+const F=FD.map(([name,eq,man])=>{const o={name,eq,sol:{}};if(man){man.split(';').forEach(p=>{const i=p.indexOf(':'),id=p.slice(0,i),ex=p.slice(i+1);o.sol[id]={man:ex,fn:new Function(...Object.keys(V),'return '+ex.replace(/\^/g,'**'))}})}else{const[lh,rh]=eq.split('='),E={[lh]:-1};let coef=1;for(const m of rh.matchAll(/([*/]?)([A-Za-z][A-Za-z0-9]*|[\d.]+)(?:\^(-?[\d.]+))?/g)){let e=m[3]?+m[3]:1;if(m[1]==='/')e=-e;if(/^[\d.]+$/.test(m[2]))coef*=Math.pow(+m[2],e);else E[m[2]]=(E[m[2]]||0)+e}
+for(const x in E){const ex=E[x],ot=Object.keys(E).filter(i=>i!==x);o.sol[x]={ex,c:Math.pow(coef,-1/ex),t:ot.map(i=>[i,-E[i]/ex]),c0:1/coef,t0:ot.map(i=>[i,-E[i]])}}}
+o.vars=Object.keys(o.sol);return o});
+const val=(s,K)=>s.man?s.fn(...Object.keys(V).map(k=>K[k])):s.c*s.t.reduce((p,[i,e])=>p*Math.pow(K[i],e),1);
+const term=(i,e)=>i+(e===1?'':'^'+String(e).replace('.',','));
+function txt(s,x){if(s.man)return s.man.replace('Math.sqrt','√');const build=(c,t)=>{const n=t.filter(z=>z[1]>0).map(z=>term(z[0],z[1])),d=t.filter(z=>z[1]<0).map(z=>term(z[0],-z[1]));if(c!==1&&Math.abs(c-1)>1e-9)n.unshift(fmt(c));return(n.length?n.join('*'):'1')+(d.length?'/'+(d.length>1?'('+d.join('*')+')':d[0]):'')};
+if(s.ex>1)return(s.ex===2?'√':'root'+s.ex)+'('+build(s.c0,s.t0)+')';return build(s.c,s.t)}
+const dis=(e,f)=>e.replace(/Math\.sqrt/g,'√').replace(/[A-Za-z][A-Za-z0-9]*/g,f).replace(/\*/g,' · ').replace(/\//g,' / ').replace(/=/g,' = ');
+const sy=i=>V[i]?V[i][0]:i;
+const si=d=>Object.keys(U[d])[0];
+const $=id=>document.getElementById(id);
+const opts=(o,sel)=>o.map(([v,t])=>`<option value="${v}"${v===sel?' selected':''}>${t}</option>`).join('');
+const vopts=Object.keys(V).filter(k=>k!=='g').map(k=>[k,V[k][0]+' - '+V[k][1]]);
+$('tgt').innerHTML=opts(vopts,'Q');
+const fillOu=()=>{$('ou').innerHTML=Object.keys(U[V[$('tgt').value][2]]).map(u=>`<option>${u}</option>`).join('')};fillOu();$('tgt').onchange=fillOu;
+$('fl').innerHTML=F.map(f=>`<li>${f.name}: ${dis(f.eq,sy)}</li>`).join('');
+function addRow(v){const r=document.createElement('div');r.className='row';r.innerHTML=`<select>${opts(vopts,v)}</select><input inputmode="decimal" placeholder="значение"><select></select><button class="x">✕</button>`;const[sv,inp,su,b]=r.children;const up=()=>{su.innerHTML=Object.keys(U[V[sv.value][2]]).map(u=>`<option>${u}</option>`).join('')};up();sv.onchange=up;b.onclick=()=>r.remove();$('rows').appendChild(r)}
+addRow('q');addRow('m');$('add').onclick=()=>addRow('m');
+function solve(){const out=$('out');out.style.display='block';const tg=$('tgt').value,K={g:+$('gg').value.replace(',','.')},giv={};
+for(const r of $('rows').children){const[sv,inp,su]=r.children,id=sv.value,s=inp.value.trim().replace(',','.');if(s==='')continue;const n=Number(s);if(isNaN(n)){out.innerHTML=`<span class="err">Не число: ${inp.value}</span>`;return}giv[id]={v:n,u:su.value,k:n*U[V[id][2]][su.value]};K[id]=giv[id].k}
+if(giv[tg]){out.innerHTML='<span class="err">Эта величина уже есть в дано.</span>';return}
+const steps=[];for(let it=0;it<30&&K[tg]===undefined;it++){let pr=false;for(const f of F){const un=f.vars.filter(v=>K[v]===undefined);if(un.length!==1)continue;const x=un[0],s=f.sol[x],r=val(s,K);if(!isFinite(r)||isNaN(r))continue;K[x]=r;steps.push({f,x,s,K:{...K}});pr=true}if(!pr)break}
+if(K[tg]===undefined){out.innerHTML='<span class="err">Не хватает данных: ни одна формула из базы не даёт ответ. Добавь ещё величины (например, табличные c, q, ρ).</span>';return}
+const need=new Set([tg]),used=[];for(let i=steps.length-1;i>=0;i--){const st=steps[i];if(need.has(st.x)){used.unshift(st);st.f.vars.forEach(v=>v!==st.x&&need.add(v))}}
+let h='<h3>Дано</h3><pre>';for(const id in giv)if(need.has(id)){const g=giv[id],d=V[id][2];h+=`${sy(id)} = ${fmt(g.v)} ${g.u}`+(g.u!==si(d)?` = ${fmt(g.k)} ${si(d)}`:'')+`  (${V[id][1]})\n`}
+if(need.has('g')&&!giv.g)h+=`g = ${fmt(K.g)} м/с²\n`;h+=`</pre><h3>Найти</h3><pre>${sy(tg)} (${V[tg][1]})</pre><h3>Решение</h3><pre>`;
+used.forEach((st,i)=>{const{f,x,s}=st,u=si(V[x][2]);h+=`${i+1}) ${f.name}\n${dis(f.eq,sy)}\n${sy(x)} = ${dis(txt(s,x),sy)}\n${sy(x)} = ${dis(txt(s,x),id=>{const v=st.K[id];return v<0?'('+fmt(v)+')':fmt(v)})} = ${fmt(st.K[x])} ${u}\n\n`});
+const ou=$('ou').value,d=V[tg][2],ans=K[tg]/U[d][ou];h+=`</pre><div class="ans">Ответ: ${sy(tg)} = ${fmt(ans)} ${ou}`+(ou!==si(d)?` (${fmt(K[tg])} ${si(d)})`:'')+'</div>';out.innerHTML=h;out.scrollIntoView({behavior:'smooth'})}
+$('go').onclick=solve;
+</script></body></html>
